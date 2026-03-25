@@ -1,0 +1,46 @@
+
+Let's get your hands dirty. Today: setting up dbt Core on your machine.
+(dbt Core = free, open-source, runs locally)
+
+Prerequisites
+→ Python 3.8+ installed
+→ pip available
+→ A data warehouse to connect to (we'll use BigQuery or Snowflake in examples)
+
+Step 1: Install dbt
+# For BigQuery
+pip install dbt-bigquery
+
+# For Snowflake
+pip install dbt-snowflake
+
+# For Postgres (great for local practice)
+pip install dbt-postgres
+
+Step 2: Initialise Your First Project
+dbt init my_first_project
+dbt asks you a few questions about your warehouse. Answer them, and it creates a project directory.
+
+Step 3: Configure Your Profile
+dbt uses a profiles.yml file (in ~/.dbt/) to store connection credentials.
+my_first_project:
+ target: dev
+ outputs:
+ dev:
+ type: postgres
+ host: localhost
+ user: your_user
+ password: your_password
+ dbname: analytics
+ schema: dbt_dev
+ threads: 4
+
+Step 4: Test the Connection
+dbt debug
+If you see 'All checks passed!' — you're ready to build.
+
+Step 5: Run the Sample Models
+dbt run
+dbt ships with example models. Run them to see your first dbt build in action.
+
+💡 Pro tip: Use DuckDB for local practice if you don't have a cloud warehouse yet. It's free, fast, and zero-config: pip install dbt-duckdb

@@ -1,0 +1,103 @@
+ What exactly is dbt?
+
+dbt (data build tool) is an open-source tool that lets data analysts and engineers transform data inside their warehouse using simple SQL SELECT statements.
+That's it. No complex Python pipelines. No moving data around. Just SQL + version control + best practices.
+
+Here's what dbt does for you:
+
+✅ Transforms raw data into clean, analytics-ready tables
+✅ Adds version control (Git) to your SQL
+✅ Runs automated data quality tests
+✅ Generates documentation automatically
+✅ Builds a visual lineage graph of all your data dependencies
+
+Before dbt, a typical data team had:
+
+❌ SQL scripts scattered in folders with names like final_v3_ACTUAL_FINAL.sql
+❌ Zero tests — nobody knew when data broke
+❌ No documentation — tribal knowledge only
+❌ No lineage — nobody knew what depended on what
+
+After dbt:
+
+✨ Every transformation lives in a structured project
+✨ Tests run automatically on every build
+✨ Docs are generated from code and comments
+✨ A beautiful DAG (Directed Acyclic Graph) shows how data flows
+
+
+
+============================
+
+
+3 years ago, nobody talked about dbt at interviews. Today, it's in every JD. Here's why 
+
+"We already have SQL. Why do we need dbt?"
+
+I hear this every week. Let me show you the difference.
+
+SCENARIO: You need to build a 'revenue by country' report.
+
+❌ Without dbt
+-- revenue_by_country.sql
+
+SELECT country, SUM(amount) AS revenue
+FROM raw.orders
+WHERE status = 'completed'
+GROUP BY country;
+
+Looks fine. 
+
+But:
+
+→ Where is this file? Probably someone's Desktop or a shared Drive folder
+→ Has anyone reviewed it? No code review, no PR
+→ What does 'raw.orders' depend on? No idea
+→ When does it break? You find out from a Slack message at 9 PM
+→ Is the revenue calculation correct? Nobody tested it
+
+✅ With dbt
+-- models/marts/revenue_by_country.sql
+SELECT country, SUM(amount) AS revenue
+FROM {{ ref('stg_orders') }}
+WHERE status = 'completed'
+GROUP BY country;
+
+Now you get:
+
+✓ The file lives in a Git repo with full history
+✓ ref('stg_orders') creates a dependency — dbt builds stg_orders FIRST
+✓ You can write a test: total revenue > 0
+✓ Auto-generated docs explain what this model does
+✓ The DAG shows every downstream model that depends on this
+
+Your SQL scripts are a liability. Not because of the code. Because of everything around them.
+
+dbt doesn't replaceSQL. It makes your SQL production-grade.
+
+The same analyst who wrote one-off SQL scripts can now ship data pipelines that data engineers would be proud of.
+
+💬 Which pain point resonates most with you — the scattered files, no tests, or the mystery lineage?
+
+========================
+
+
+→ Week 1: dbt basics — what it is and why it replaced stored procedures
+→ Week 2: Core concepts — models, tests, docs, macros, snapshots
+→ Week 3: Advanced — incremental models, CI/CD, Snowflake, BigQuery
+→ Week 4: Interview prep + companies actively hiring dbt talent right now
+
+Why dbt Labs matters (from someone who used to write terrible SQL):
+
+→ No more hardcoded table names
+→ Tests run automatically — data quality is built in
+→ Your pipeline documents itself
+→ Used by Airbnb, Spotify, Stripe, Shopify, and 10,000+ teams
+
+I spent years doing it the hard way.
+
+dbt didn't just save me time.
+
+It made me a better data engineer.
+
+

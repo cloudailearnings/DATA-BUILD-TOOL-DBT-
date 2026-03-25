@@ -1,0 +1,58 @@
+Jinja Templating in dbt — SQL with Superpowers
+
+
+Jinja is commonly used in every industry but in hashtag#sql it was missing, that's where dbt Labs have introduced this
+
+dbt uses Jinja, a Python-based templating language, inside your SQL files.
+It's what makes ref(), source(), and macros possible. Let's go deeper.
+
+The Basics of Jinja in dbt
+{{ }} Expression — outputs a value (e.g., {{ ref('model') }})
+{% %} Statement — logic that doesn't output text (e.g., {% if %}, {% for %})
+{# #} Comment — not included in compiled SQL
+
+If/Else — Conditional SQL
+SELECT
+ order_id,
+ {% if target.name == 'prod' %}
+ amount
+ {% else %}
+ ROUND(amount * 0.1, 2) AS amount -- use 10% in dev
+ {% endif %}
+FROM {{ ref('stg_orders') }}
+target.name is 'dev' in local development and 'prod' in production. Write one SQL file that behaves differently per environment.
+
+For Loops — Reduce Repetition
+Need to UNION multiple tables? Use a loop:
+{% set tables = ['orders_2022', 'orders_2023', 'orders_2024'] %}
+
+{% for table in tables %}
+ SELECT *, '{{ table }}' AS source_table
+ FROM {{ source('raw', table) }}
+ {% if not loop.last %}UNION ALL{% endif %}
+{% endfor %}
+
+Variables — Configuration in Code
+-- In dbt_project.yml
+vars:
+ start_date: '2024-01-01'
+
+-- In a model
+WHERE order_date >= '{{ var("start_date") }}'
+
+Override vars at runtime:
+dbt run --vars '{start_date: 2023-01-01}'
+
+set — Assign Variables in SQL
+{% set payment_methods = ['credit_card', 'bank_transfer', 'gift_card'] %}
+
+SELECT
+{% for method in payment_methods %}
+ SUM(CASE WHEN payment_method = '{{ method }}' THEN amount ELSE 0 END)
+ AS {{ method }}_amount{% if not loop.last %},{% endif %}
+{% endfor %}
+FROM {{ ref('stg_payments') }}
+
+This generates one column per payment method automatically. Add a new method to the list and it appears in the output. No SQL changes needed.
+
+💬 What repetitive SQL pattern could you replace with a Jinja loop or conditional?

@@ -1,0 +1,48 @@
+dbt Labs Seeds — Load Static Data Into Your Warehouse
+📅 Day 15 of hashtag#LearnDBTwithJay
+
+Not all data comes from a live source system.
+Sometimes you have reference data that lives in a spreadsheet — country codes, product categories, cost centres, mapping tables.
+
+dbt hashtag#Seeds are the clean solution.
+
+What Are Seeds?
+Seeds are CSV files that live in your dbt project (in the seeds/ folder). When you run dbt seed, dbt uploads them to your warehouse as tables.
+
+A Real Example — Country Code Mapping
+Create seeds/country_codes.csv:
+country_code,country_name,region
+US,United States,North America
+GB,United Kingdom,Europe
+IN,India,Asia
+SG,Singapore,Asia
+AU,Australia,APAC
+
+Run:
+dbt seed
+dbt creates a table called country_codes in your warehouse. Now reference it in any model:
+SELECT
+ o.order_id,
+ o.amount,
+ c.country_name,
+ c.region
+FROM {{ ref('stg_orders') }} o
+LEFT JOIN {{ ref('country_codes') }} c
+ ON o.country_code = c.country_code
+
+Configuring Seeds
+# dbt_project.yml
+seeds:
+ my_project:
+ country_codes:
+ +column_types:
+ country_code: varchar(2)
+ country_name: varchar(100)
+
+When to Use Seeds
+✅ Good for: Reference data, mapping tables, test fixtures, cost centre codes, currency rates
+❌ Not good for: Large datasets (>1MB), frequently changing data, sensitive data
+
+Seeds are version-controlled alongside your code. When a new country is added, open a PR, add the row to the CSV, merge, and dbt seed re-uploads it. Clean, auditable, and no manual warehouse access needed.
+
+💬 What reference data does your team currently manage in spreadsheets that could be a dbt seed?

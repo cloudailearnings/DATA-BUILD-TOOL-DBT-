@@ -1,0 +1,61 @@
+Macros in hashtag — Write Reusable hashtag#SQL Like a Pro
+
+
+
+
+Don't Repeat Yourself. DRY is a software engineering principle that most SQL writers violate daily.
+
+dbt Labs macros fix this.
+
+What Are Macros?
+
+Macros are reusable SQL snippets written with Jinja templating. Think of them as functions you can call anywhere in your dbt project.
+
+They live in the macros/ folder.
+
+A Simple Macro Example:
+
+-- macros/cents_to_dollars.sql
+{% macro cents_to_dollars(column_name) %}
+ ({{ column_name }} / 100)::DECIMAL(18, 2)
+{% endmacro %}
+
+Use it in any model:
+
+SELECT
+ order_id,
+ {{ cents_to_dollars('amount_cents') }} AS amount_dollars
+FROM {{ ref('stg_orders') }}
+
+A More Powerful Macro — Date Spine:
+
+-- macros/generate_date_series.sql
+{% macro generate_date_series(start_date, end_date) %}
+ {{ dbt_utils.date_spine(
+ datepart='day',
+ start_date=start_date,
+ end_date=end_date
+ ) }}
+{% endmacro %}
+
+
+Built-in Macros dbt Provides
+
+1. dbt.current_timestamp() Cross-warehouse current timestamp
+2. dbt.dateadd() Add intervals to dates (works on any warehouse)
+3. dbt.datediff() Date difference (cross-warehouse)
+4. dbt.safe_cast() Cast without throwing errors on bad values
+
+The dbt-utils Package
+
+Install hashtag#dbt-utils and unlock 30+ community macros:
+
+----> generate_surrogate_key() Create hash-based surrogate keys
+----> star() SELECT * excluding certain columns
+----> pivot() Pivot rows to columns in pure SQL
+----> unpivot() Unpivot columns to rows
+
+
+Macros are where dbt starts to feel like a real programming language. Once you write your first macro, you'll wonder how you lived without them.
+
+💬 What repetitive SQL pattern are you constantly copy-pasting? That's your first macro candidate!

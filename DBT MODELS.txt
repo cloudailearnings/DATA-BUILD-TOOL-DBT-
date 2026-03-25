@@ -1,0 +1,41 @@
+A dbt model is literally just a SELECT statement. That's it. Here's why that's the most powerful thing in data engineering.
+
+The Simplest dbt Model:
+-- models/staging/stg_customers.sql
+
+SELECT
+ id         AS customer_id,
+ first_name,
+ last_name,
+ email,
+ created_at
+FROM {{ source('raw', 'customers') }}
+
+Run dbt run and dbt executes this SQL against your warehouse and creates a view (or table) called stg_customers.
+
+How dbt Executes Models
+1. dbt reads your .sql file
+2. Compiles it (resolves the Jinja, like {{ source(...) }})
+3. Wraps it in a CREATE VIEW or CREATE TABLE statement
+4. Runs it against your warehouse
+
+Model Materialisations
+By default, models are materialised as VIEWS. You can change this:
+
+-- In dbt_project.yml
+models:
+ my_project:
+ staging:
+ +materialized: view     ← fast, no storage cost
+ marts:
+ +materialized: table    ← slower to build, fast to query
+
+Selecting Specific Models
+dbt run --select stg_customers        ← run one model
+dbt run --select staging.*            ← run all staging models
+dbt run --select +stg_customers       ← run stg_customers + all ancestors
+dbt run --select stg_customers+       ← run stg_customers + all descendants
+
+The + selector is one of the most useful things in dbt. It lets you run a model and all its upstream dependencies in one command.
+
+💬 What's the most complex transformation you've had to write in SQL? Could dbt have made it easier?

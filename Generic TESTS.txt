@@ -1,0 +1,47 @@
+Generic vs Singular Tests — When to Use Each
+
+
+
+
+Knowing when to use each one makes your test suite actually useful.
+
+Generic Tests — Declarative, Reusable
+
+Generic tests live in your hashtag#YAML files. They're declared once and dbt generates the SQL automatically.
+
+Perfect for: column-level constraints (uniqueness, not null, valid values, FK integrity).
+
+You can also write your OWN generic tests as macros and reuse them across any model:
+S
+-- macros/generic_tests/test_positive_values.sql
+{% test positive_values(model, column_name) %}
+ SELECT {{ column_name }}
+ FROM {{ model }}
+ WHERE {{ column_name }} < 0
+{% endtest %}
+
+Then use it like any other test:
+- name: amount
+ tests:
+ - positive_values
+
+Singular Tests — Custom SQL Assertions
+Singular tests are .sql files in your tests/ folder. They should return 0 rows if the test passes (any row returned = failure).
+
+-- tests/assert_revenue_matches_orders.sql
+SELECT *
+FROM {{ ref('fct_revenue') }} r
+LEFT JOIN {{ ref('fct_orders') }} o
+ ON r.order_id = o.order_id
+WHERE o.order_id IS NULL
+
+This test fails if any revenue row has no matching order — a business rule you can't express with a generic test.
+
+Decision Guide:
+1. Use Generic Tests when: you're testing column constraints (unique, not null, valid range, FK integrity)
+2. Use Singular Tests when: you're testing a multi-table business rule or complex assertion
+3. Use Custom Generic Tests when: you have the same custom check you want to reuse across multiple models
+
+A good rule of thumb: start every model with not_null + unique on the primary key. That alone catches 80% of data pipeline bugs.
+
+💬 What's the most creative data test you've written? Would love to see examples from the community!

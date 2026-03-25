@@ -1,0 +1,36 @@
+Run dbt init to get a folder structure. What does each bit do?
+
+Let me break it down simply.
+
+The dbt Project Folder
+my_project/
+├── dbt_project.yml       ← Project config
+├── models/               ← Your SQL transformations live here
+│  ├── staging/          ← Clean raw data
+│  ├── intermediate/     ← Business logic
+│  └── marts/            ← Final analytics-ready tables
+├── tests/                ← Custom data tests
+├── macros/               ← Reusable SQL functions
+├── seeds/                ← Static CSV files
+├── snapshots/            ← Slowly changing dimension tracking
+├── analyses/             ← Ad-hoc SQL (not materialised)
+└── docs/                 ← Documentation
+
+dbt_project.yml — The Brain
+This file defines your project name, version, model paths, and default materialisation settings. Think of it as the master config.
+
+The models/ Folder — Your Most Important Folder
+This is where all your SQL lives. The recommended layering convention:
+📂 staging/ One model per source table. Light cleaning only (rename columns, cast types, filter bad rows)
+📂 intermediate/ Join, aggregate, and apply business logic. These feed into marts
+📂 marts/ The final, analytics-ready tables your BI tool or data consumers query directly
+
+Why This Layering Matters
+
+It creates a clean data flow:
+Raw Source Data → Staging → Intermediate → Marts → BI Tool
+Each layer has ONE job. This makes debugging, testing, and documentation dramatically easier.
+
+💡 You don't HAVE to follow this exact structure, but nearly every mature dbt project does. It's a battle-tested convention from the dbt community.
+
+💬 Have you seen messy data transformation code that this structure would have fixed? Tell me your horror stories!

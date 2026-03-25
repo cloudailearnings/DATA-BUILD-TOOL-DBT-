@@ -1,0 +1,56 @@
+#dbt hashtag#Snapshots — Track Historical Changes in Your Data
+
+
+Here's a scenario that happens in every data team:
+
+Your CRM updates a customer's status from 'trial' to 'paid'. The raw table is overwritten. The old value is gone forever.
+
+How do you track that change?
+S
+Answer: dbt Labs Snapshots.
+
+What Are Snapshots?
+Snapshots are dbt's implementation of Slowly Changing Dimensions (SCD Type 2). 
+They take a 'photograph' of your data at each run and track when rows change.
+
+Creating a Snapshot
+-- snapshots/customers_snapshot.sql
+{% snapshot customers_snapshot %}
+
+ {{
+ config(
+ target_schema='snapshots',
+ unique_key='customer_id',
+ strategy='timestamp',
+ updated_at='updated_at',
+ )
+ }}
+
+ SELECT * FROM {{ source('raw', 'customers') }}
+
+{% endsnapshot %}
+
+Running Snapshots
+dbt snapshot
+
+What dbt Adds Automatically
+1. dbt_scd_id Unique ID for each historical record
+2. dbt_updated_at When this row was last changed
+3. dbt_valid_from When this row became active
+4. dbt_valid_to When this row was superseded (NULL = current row)
+
+Two Snapshot Strategies
+1. timestamp (recommended): Uses an updated_at column — dbt checks if the timestamp changed
+2. check: dbt compares specified columns — use when there's no updated_at column
+
+Querying Historical Data
+-- Get what a customer's status was on a specific date
+SELECT *
+FROM analytics.snapshots.customers_snapshot
+WHERE customer_id = 42
+ AND dbt_valid_from <= '2024-06-01'
+ AND (dbt_valid_to > '2024-06-01' OR dbt_valid_to IS NULL)
+
+Run dbt snapshot on a schedule (daily is common) and you'll have a full history of how your data has changed over time.
+
+💬 Have you ever lost historical data because a source system overwrote it? Snapshots would have saved it.

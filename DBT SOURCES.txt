@@ -1,0 +1,49 @@
+
+Your ELT pipeline silently failed at 3 AM. You found out from an angry Slack/Gchat message at 9 AM. 
+
+Source freshness would have caught it first.
+
+How does dbt reference those?
+
+Answer: with sources.
+
+Defining a Source
+You define sources in a YAML file (usually in your staging folder):
+S
+# models/staging/sources.yml
+version: 2
+
+sources:
+ - name: raw
+ database: your_database
+ schema: raw_data
+ tables:
+ - name: orders
+ - name: customers
+ - name: products
+
+Using a Source in a Model
+-- models/staging/stg_orders.sql
+SELECT *
+FROM {{ source('raw', 'orders') }}
+source('raw', 'orders') resolves to your_database.raw_data.orders.
+
+Why Not Just Hardcode the Table?
+✅ Centralised catalog — all your raw tables defined in one place
+✅ Freshness checks — dbt can alert you if raw data hasn't arrived in N hours
+✅ Lineage — sources appear at the root of your DAG, making data flow clear
+✅ Documentation — describe each source table and column in the YAML
+
+Source Freshness — A Hidden Gem
+sources:
+ - name: raw
+ tables:
+ - name: orders
+ loaded_at_field: _fivetran_synced
+ freshness:
+ warn_after: {count: 6, period: hour}
+ error_after: {count: 12, period: hour}
+
+Run dbt source freshness and dbt will check when was data last arrived. Critical for catching upstream pipeline failures before your stakeholders do.
+
+💬 Have you ever missed a data pipeline failure because nobody was monitoring freshness? Source freshness checks could have saved that.

@@ -1,0 +1,38 @@
+
+You've set up dbt. You've written a model. Now you type dbt run.
+
+What's actually happening under the hood?
+
+The dbt Run Lifecycle:
+
+Step 1: Parse dbt reads all .sql and .yml files in your project. It builds a complete picture of your models, tests, and sources.
+
+Step 2: Compile For every model, dbt resolves the Jinja templating. {{ ref('stg_orders') }} becomes analytics.stg_orders. You can inspect compiled SQL in the target/compiled/ folder.
+
+Step 3: Build the DAG dbt orders all models based on their ref() dependencies. Models with no dependencies run first. Models that depend on others run after.
+
+Step 4: Execute in Parallel dbt runs independent models in parallel (controlled by --threads). This makes large projects dramatically faster.
+
+Step 5: Report Results dbt logs which models succeeded, failed, or were skipped. Failed models don't prevent independent downstream models from running.
+
+Useful dbt Run Commands
+
+dbt run                         			# Run all models
+dbt run --select stg_orders     	# Run one model
+dbt run --select staging.*      		# Run a folder of models
+dbt run --select +fct_orders    	# Run fct_orders + all its ancestors
+dbt run --select fct_orders+    	# Run fct_orders + all its descendants
+dbt run --select 1+fct_orders   	# Run fct_orders + 1 level of ancestors
+dbt run --threads 8             		# Run with 8 parallel threads
+dbt run --full-refresh          		# Force-rebuild incremental models from scratch
+
+Where to Find Compiled SQL
+
+target/
+├── compiled/                   ← Your SQL after Jinja is resolved
+├── run/                        ← The actual CREATE TABLE/VIEW statementsS
+└── manifest.json               ← Full project metadata in JSON
+
+💡 Tip: When debugging, always check target/compiled/ first. This shows you exactly what SQL dbt is sending to your warehouse.
+
+

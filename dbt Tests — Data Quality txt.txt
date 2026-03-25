@@ -1,0 +1,50 @@
+dbt Tests — Data Quality Built Right Into Your Pipeline
+
+
+Here's the uncomfortable truth about most data teams:
+
+They discover data problems from angry stakeholders, not from automated tests.
+
+dbt changes that.
+
+What Are dbt Tests?
+
+dbt tests are assertions about your data. Run dbt test and dbt checks every assertion. If any fail, you know BEFORE your stakeholders do.
+
+Generic Tests — Out of the Box
+
+dbt ships with 4 generic tests you can apply to any column in a YAML file:
+# models/staging/schema.yml
+version: 2
+models:
+ - name: stg_orders
+ columns:
+ - name: order_id
+ tests:
+ - unique
+ - not_null
+ - name: status
+ tests:
+ - accepted_values:
+ values: ['pending', 'completed', 'cancelled']
+ - name: customer_id
+ tests:
+ - relationships:
+ to: ref('stg_customers')
+ field: customer_id
+
+unique -> No duplicate values in this column
+not_null -> No NULL values
+accepted_values -> Only the listed values are present
+relationships -> Every value exists in the referenced model (referential integrity)
+
+Running Tests
+dbt test                          # Run all tests
+dbt test --select stg_orders      # Test one model
+dbt test --select test_type:unique # Run only unique tests
+
+dbt also integrates with packages like dbt-expectations (100+ test types, think: Great Expectations but inside dbt).
+
+Start with these 4 generic tests on every model. Add not_null and unique to every primary key. Add accepted_values to every status/type column. Your future self will thank you.
+
+💬 Have you ever caught a data quality issue in production that automated tests would have caught? Drop your story below.

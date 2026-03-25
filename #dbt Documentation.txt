@@ -1,0 +1,58 @@
+#dbt Documentation — Auto-Generated and Actually Useful
+
+
+Most data documentation is either:
+
+a) Out of date the moment it's written, or
+b) Living in a Confluence page nobody reads.
+
+dbt Labs fixes both problems by generating docs from your code.
+
+How dbt Documentation Works:
+
+Step 1: You add descriptions to your models and columns in schema.yml
+Step 2: Run dbt docs generate
+Step 3: Run dbt docs serve — opens a beautiful web UI
+
+Adding Descriptions
+
+# models/marts/schema.yml
+version: 2
+models:
+ - name: fct_orders
+ description: 'One row per order. Source of truth for revenue reporting.'
+ columns:
+ - name: order_id
+ description: 'Unique identifier for each order.'
+ - name: revenue
+ description: 'Total order value in USD, net of discounts.'
+ - name: status
+ description: |
+ Order lifecycle status:
+ - pending: payment not yet confirmed
+ - completed: order fulfilled and delivered
+ - cancelled: order cancelled before fulfilment
+
+The docs() Function — DRY Documentation
+
+If the same description applies to multiple models, define it once:
+
+# models/docs.md
+{% docs order_id %}
+The unique identifier for an order. References the orders table in the source CRM.
+{% enddocs %}
+
+# schema.yml
+- name: order_id
+ description: '{{ doc("order_id") }}'
+
+What the dbt Docs Site Shows
+
+📊 Full lineage DAG — click any model to see upstream and downstream dependencies
+📝 Column-level descriptions for every model
+✅ Test results and test definitions
+🔗 Source definitions and freshness status
+
+Share the dbt docs site with your stakeholders. When they ask 'what does this column mean?' — you now have an answer that's always up to date.
+
+💬 Does your team currently have good data documentation? What's the biggest gap?

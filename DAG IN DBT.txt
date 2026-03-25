@@ -1,0 +1,41 @@
+One of dbt's most loved features isn't code at all.
+It's the DAG — the visual graph that shows how every piece of data in your warehouse is connected.
+
+What is a DAG?
+DAG stands for Directed Acyclic Graph. In dbt:
+• Each model, source, and seed is a node
+• Each ref() or source() call is an edge (a connection between nodes)
+• Directed = data flows in one direction (left to right)
+• Acyclic = no cycles (A cannot depend on B if B depends on A)
+
+Why the DAG Changes Everything
+Before dbt, answering 'what does this table depend on?' meant reading documentation (if it existed) or reverse-engineering SQL joins. 
+
+With dbt, you click on any model and see:
+↑ Upstream: All models and sources this model depends on
+↓ Downstream: All models that depend on this model
+
+This matters enormously when:
+🔧 Debugging: A mart is wrong. Click through the DAG to find which upstream model has bad data.
+⚠️ Change impact: You want to modify stg_orders. The DAG shows 12 models downstream. You know exactly what to test.
+👤 Onboarding: A new team member can understand your entire data architecture in one DAG view, not after weeks of digging through SQL files.
+
+Viewing the DAG
+---->  dbt docs generate && dbt docs serve
+---->  Open localhost:8080 in your browser. 
+---->  Click 'Project' to see your full DAG. 
+---->  Click any node to focus on it and its connections.
+
+The DAG Also Drives Execution
+When you run dbt run, dbt reads the DAG and:
+1. Identifies models with no dependencies (sources, seeds) — runs these first
+2. Runs models whose dependencies are complete — in parallel where possible
+3. Continues until all models are built
+
+Week 2 complete! You now know testing, documentation, macros, Jinja, snapshots, seeds, and the DAG.
+
+I have attached the pdf which covers the summary of week 2.
+
+From tomorrow, we will be starting with intermediate and advance topic, so stay connected and follow Jay Jain for more such content
+
+Next Topics: intermediate and advanced topics — incrementals, materializations, packages, and cloud deployments.
